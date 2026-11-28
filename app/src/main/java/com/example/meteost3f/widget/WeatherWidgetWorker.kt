@@ -82,8 +82,9 @@ class WeatherWidgetWorker(
     private suspend fun doRefresh(): Result {
         val repository = WeatherRepository(applicationContext)
         val store = LastLocationStore(applicationContext)
-        val glanceIds = GlanceAppWidgetManager(applicationContext).getGlanceIds(WeatherWidget::class.java)
-        if (glanceIds.isEmpty()) return Result.success()
+        if (GlanceAppWidgetManager(applicationContext).getGlanceIds(WeatherWidget::class.java).isEmpty()) {
+            return Result.success()
+        }
 
         val fetchResult = runCatching {
             val saved = store.load()
@@ -98,14 +99,11 @@ class WeatherWidgetWorker(
             forecast to forecast.toUiState(label)
         }
 
-        glanceIds.forEach { glanceId ->
-            updateAppWidgetState(applicationContext, glanceId) { prefs ->
-                fetchResult.onSuccess { (forecast, state) -> writeWidgetPrefs(prefs, forecast, state) }
-                fetchResult.onFailure { error ->
-                    prefs[WidgetKeys.ERROR] = error.message ?: "Erreur réseau"
-                }
+        updateWeatherWidgets(applicationContext) { prefs ->
+            fetchResult.onSuccess { (forecast, state) -> writeWidgetPrefs(prefs, forecast, state) }
+            fetchResult.onFailure { error ->
+                prefs[WidgetKeys.ERROR] = error.message ?: "Erreur réseau"
             }
-            WeatherWidget().update(applicationContext, glanceId)
         }
 
         return Result.success()
@@ -115,6 +113,25 @@ class WeatherWidgetWorker(
         const val UNIQUE_WORK_NAME = "weather_widget_refresh"
     }
 }
+
+/** Applique [write] à l'état de chaque instance du widget puis les redessine. */
+private suspend fun updateWeatherWidgets(context: Context, write: (MutablePreferences) -> Unit) {
+    val glanceIds = GlanceAppWidgetManager(context).getGlanceIds(WeatherWidget::class.java)
+    glanceIds.forEach { glanceId ->
+        updateAppWidgetState(context, glanceId) { prefs -> write(prefs) }
+        WeatherWidget().update(context, glanceId)
+    }
+}
+
+/**
+ * Affiche dans le widget la prévision que l'appli vient de charger, pour que les deux
+ * montrent exactement les mêmes données (aucun appel réseau supplémentaire).
+ */
+suspend fun showForecastInWidgets(
+    context: Context,
+    forecast: WeatherResponse,
+    state: com.example.meteost3f.ui.WeatherUiState.Success,
+) = updateWeatherWidgets(context) { prefs -> writeWidgetPrefs(prefs, forecast, state) }
 
 internal fun writeWidgetPrefs(
     prefs: MutablePreferences,

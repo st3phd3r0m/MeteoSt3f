@@ -8,6 +8,7 @@ import com.example.meteost3f.data.LastLocationStore
 import com.example.meteost3f.data.WeatherRepository
 import com.example.meteost3f.data.fetchCurrentLocation
 import com.example.meteost3f.data.model.toLocation
+import com.example.meteost3f.widget.showForecastInWidgets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -81,9 +82,11 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
 
     private suspend fun loadForecast(latitude: Double, longitude: Double, label: String) {
         runCatching { repository.loadForecast(latitude, longitude) }
-            .onSuccess {
-                _uiState.value = it.toUiState(label)
+            .onSuccess { forecast ->
+                val state = forecast.toUiState(label)
+                _uiState.value = state
                 locationStore.save(LastLocation(label, latitude, longitude))
+                runCatching { showForecastInWidgets(getApplication(), forecast, state) }
             }
             .onFailure { _uiState.value = WeatherUiState.Error(it.message ?: "Erreur réseau") }
     }
