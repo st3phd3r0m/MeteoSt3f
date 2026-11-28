@@ -29,6 +29,8 @@ internal fun WeatherResponse.toUiState(locationName: String): WeatherUiState.Suc
             label = LocalDateTime.parse(hourly.time[i]).format(hourFormatter),
             temperature = "${hourly.temperature[i].roundToInt()}°",
             emoji = WeatherCode.emoji(hourly.weatherCode[i], isDay = hourly.isDay[i] == 1),
+            humidity = "💧 ${hourly.humidity[i]}%",
+            wind = "💨 ${hourly.windSpeed[i].roundToInt()} km/h",
         )
     }
 

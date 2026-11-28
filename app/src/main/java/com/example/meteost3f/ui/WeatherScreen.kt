@@ -184,6 +184,8 @@ private fun HourlyItem(hour: HourlyUi) {
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
         )
+        Text(hour.humidity, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        Text(hour.wind, style = MaterialTheme.typography.labelSmall, maxLines = 1)
     }
 }
 

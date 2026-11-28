@@ -30,6 +30,8 @@ data class HourlyWeather(
     @SerialName("temperature_2m") val temperature: List<Double>,
     @SerialName("weather_code") val weatherCode: List<Int>,
     @SerialName("is_day") val isDay: List<Int>,
+    @SerialName("relative_humidity_2m") val humidity: List<Int>,
+    @SerialName("wind_speed_10m") val windSpeed: List<Double>,
 )
 
 @Serializable

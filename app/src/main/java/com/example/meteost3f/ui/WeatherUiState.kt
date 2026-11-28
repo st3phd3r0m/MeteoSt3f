@@ -28,6 +28,8 @@ data class HourlyUi(
     val label: String,
     val temperature: String,
     val emoji: String,
+    val humidity: String,
+    val wind: String,
 )
 
 data class DailyUi(
