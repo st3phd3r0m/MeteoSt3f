@@ -42,4 +42,6 @@ data class DailyWeather(
     @SerialName("temperature_2m_min") val temperatureMin: List<Double>,
     val sunrise: List<String>,
     val sunset: List<String>,
+    @SerialName("relative_humidity_2m_mean") val humidityMean: List<Double?>,
+    @SerialName("wind_speed_10m_max") val windSpeedMax: List<Double?>,
 )

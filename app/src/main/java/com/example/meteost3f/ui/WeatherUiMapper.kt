@@ -44,6 +44,8 @@ internal fun WeatherResponse.toUiState(locationName: String): WeatherUiState.Suc
             emoji = WeatherCode.emoji(daily.weatherCode[i]),
             temperatureMin = "${daily.temperatureMin[i].roundToInt()}°",
             temperatureMax = "${daily.temperatureMax[i].roundToInt()}°",
+            humidity = "💧 ${daily.humidityMean[i]?.roundToInt() ?: "--"}%",
+            wind = "💨 ${daily.windSpeedMax[i]?.roundToInt() ?: "--"} km/h",
         )
     }
 

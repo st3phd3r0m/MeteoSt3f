@@ -37,4 +37,6 @@ data class DailyUi(
     val emoji: String,
     val temperatureMin: String,
     val temperatureMax: String,
+    val humidity: String,
+    val wind: String,
 )

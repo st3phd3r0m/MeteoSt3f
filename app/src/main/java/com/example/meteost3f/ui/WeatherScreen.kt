@@ -195,11 +195,15 @@ private fun DailyRow(day: DailyUi) {
         modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            day.label,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(day.label, style = MaterialTheme.typography.titleMedium)
+            Text(
+                "${day.humidity}   ${day.wind}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
         Box(modifier = Modifier.width(48.dp), contentAlignment = Alignment.Center) {
             Text(day.emoji, fontSize = 32.sp)
         }
