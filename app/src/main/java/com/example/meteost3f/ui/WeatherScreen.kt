@@ -1,9 +1,5 @@
 package com.example.meteost3f.ui
 
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,85 +15,73 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.meteost3f.data.LastLocation
 
 @Composable
 fun WeatherScreen(
+    favorites: List<LastLocation>,
+    onManageFavorites: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: WeatherViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val cityQuery by viewModel.cityQuery.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-
-    val locationPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { permissions ->
-        if (permissions.values.any { it }) {
-            viewModel.useCurrentLocation()
-        }
-    }
+    val requestLocation = rememberLocationRequest(viewModel::useCurrentLocation)
+    val currentName = (uiState as? WeatherUiState.Success)?.locationName
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OutlinedTextField(
-                value = cityQuery,
-                onValueChange = viewModel::onCityQueryChange,
-                label = { Text("Ville") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { viewModel.onSearchSubmit() }),
+            LazyRow(
                 modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = viewModel::onSearchSubmit) {
-                Icon(Icons.Default.Search, contentDescription = "Rechercher")
-            }
-            IconButton(onClick = {
-                val hasPermission = ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                ) == PackageManager.PERMISSION_GRANTED
-                if (hasPermission) {
-                    viewModel.useCurrentLocation()
-                } else {
-                    locationPermissionLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION,
-                        ),
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (favorites.isEmpty()) {
+                    item {
+                        AssistChip(
+                            onClick = onManageFavorites,
+                            label = { Text("Ajouter des villes favorites") },
+                        )
+                    }
+                }
+                items(favorites, key = { "${it.latitude},${it.longitude}" }) { favorite ->
+                    FilterChip(
+                        selected = favorite.label == currentName,
+                        onClick = { viewModel.showLocation(favorite) },
+                        label = { Text(favorite.label.substringBefore(",")) },
                     )
                 }
-            }) {
+            }
+            IconButton(onClick = requestLocation) {
                 Icon(Icons.Default.Place, contentDescription = "Utiliser ma position")
+            }
+            IconButton(onClick = onManageFavorites) {
+                Icon(Icons.Default.Star, contentDescription = "Gérer les favoris")
             }
         }
 

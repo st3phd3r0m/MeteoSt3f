@@ -7,6 +7,7 @@ import com.example.meteost3f.data.LastLocation
 import com.example.meteost3f.data.LastLocationStore
 import com.example.meteost3f.data.WeatherRepository
 import com.example.meteost3f.data.fetchCurrentLocation
+import com.example.meteost3f.data.model.toLocation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,9 +21,6 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
 
     private val _uiState = MutableStateFlow<WeatherUiState>(WeatherUiState.Loading)
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
-
-    private val _cityQuery = MutableStateFlow("")
-    val cityQuery: StateFlow<String> = _cityQuery.asStateFlow()
 
     private var lastAction: () -> Unit = { searchCity(DEFAULT_CITY) }
 
@@ -43,13 +41,9 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun onCityQueryChange(query: String) {
-        _cityQuery.value = query
-    }
-
-    fun onSearchSubmit() {
-        val query = _cityQuery.value.trim()
-        if (query.isNotEmpty()) searchCity(query)
+    fun showLocation(location: LastLocation) {
+        lastAction = { loadSavedLocation(location) }
+        loadSavedLocation(location)
     }
 
     fun retry() = lastAction()
@@ -80,8 +74,8 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 _uiState.value = WeatherUiState.Error("Ville introuvable : $query")
                 return@launch
             }
-            val label = listOfNotNull(city.name, city.country).joinToString(", ")
-            loadForecast(city.latitude, city.longitude, label)
+            val location = city.toLocation()
+            loadForecast(location.latitude, location.longitude, location.label)
         }
     }
 
